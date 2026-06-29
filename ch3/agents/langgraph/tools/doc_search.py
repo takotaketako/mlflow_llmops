@@ -8,7 +8,7 @@ from pathlib import Path
 
 from langchain.tools import tool
 from langchain_milvus import Milvus
-from langchain_openai import OpenAIEmbeddings
+from langchain_community.embeddings import HuggingFaceEmbeddings
 from pymilvus import connections
 
 import os
@@ -76,7 +76,7 @@ def _get_retriever():
     if not DB_PATH.exists():
         return None
 
-    embeddings = OpenAIEmbeddings(model=os.environ.get("EMBEDDING_MODEL", "text-embedding-3-small"))
+    embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
 
     # Milvusベクトルストアに接続
     vectorstore = Milvus(

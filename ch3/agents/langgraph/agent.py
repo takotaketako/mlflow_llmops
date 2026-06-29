@@ -12,7 +12,8 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, StateGraph
 from langgraph.graph.message import MessagesState
 from langgraph.prebuilt import ToolNode
-from langchain_openai import ChatOpenAI
+# from langchain_openai import ChatOpenAI
+from langchain_google_genai import ChatGoogleGenerativeAI
 
 from agents.thread import Message, Thread
 from .tools import doc_search, web_search, open_url
@@ -66,7 +67,9 @@ class LangGraphAgent:
         Returns:
             コンパイル済みのLangGraphグラフ
         """
-        model = ChatOpenAI(model=os.environ.get("LLM_MODEL", "gpt-4o-mini"))
+        # model = ChatOpenAI(model=os.environ.get("LLM_MODEL", "gpt-4o-mini"))
+        model = ChatGoogleGenerativeAI(model=os.environ.get("LLM_MODEL", "gemini-2.5-flash"))
+
         # ツールがあればモデルにバインド
         model_with_tools = model.bind_tools(self.tools) if self.tools else model
 
@@ -144,5 +147,10 @@ class LangGraphAgent:
             raise RuntimeError("エージェントからの回答がありませんでした。")
 
         # 回答をスレッドに保存
-        thread.messages.append(Message(role="assistant", content=ai_message.content))
-        return ai_message.content
+        # contentが文字列でない場合は文字列に変換
+        response_content = ai_message.content
+        if not isinstance(response_content, str):
+            response_content = str(response_content)
+        
+        thread.messages.append(Message(role="assistant", content=response_content))
+        return response_content
